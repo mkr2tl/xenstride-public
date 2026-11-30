@@ -1,6 +1,18 @@
-# Runtime v0.3.0 Experimental
+# Runtime status
 
-Current release: [runtime-v0.4.0](https://github.com/mkr2tl/xenstride-public/releases/tag/runtime-v0.4.0). See the [V21 release notes](releases/runtime-v0.4.0.md) for public-rebuild validation and separately attributed historical observations.
+## Current: runtime-v0.5.0
+
+| Evidence | Status |
+| --- | --- |
+| Developed | Public source archive. New since v0.4.0: descriptor view cache, memory-pressure bounds for idle pools. Carried: compute prewarming, GPU stall watch. |
+| Tested | 704 passed, 0 failed, 54 ignored, reported by build provenance; internal AMD/WARP synthetic results reported. Public CI rerun pending. Published archives and executable hash verified on 2026-11-30. |
+| Validated in production | No verified interactive result for the public build. |
+
+<!-- OWNER INPUT REQUIRED: local test and synthetic benchmark reports. -->
+
+See [current release documentation](releases/runtime-v0.5.0.md).
+
+## Historical: runtime-v0.3.0
 
 | Area | Verified result |
 | --- | --- |

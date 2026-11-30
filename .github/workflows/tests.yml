@@ -35,7 +35,8 @@ jobs:
       - name: Inspect complete publication and repository history
         working-directory: .
         run: python -B scripts/check_publication.py --require-history
-  runtime:
+  historical-xcl-runtime:
+    name: Historical XCL runtime
     # GPL runtime: locked build and the library suite on WARP.
     runs-on: windows-latest
     env:

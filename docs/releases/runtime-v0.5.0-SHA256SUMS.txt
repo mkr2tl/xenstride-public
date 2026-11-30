@@ -1,0 +1,3 @@
+52a99bb9c38a1b143754897fbc8c43bee9a87adfd18be1ced47e298ace7da9f1  Xenstride-runtime-0.5.0-dependency-source.zip
+e60fb96818917fcc00d41d71383520664147df02484d1f54c16d511e27c152a0  Xenstride-runtime-0.5.0-source.zip
+f848652f2e251b92f8a41ad6c1c693788b8132114f4162e64848d2fe5067aab6  Xenstride-runtime-0.5.0-windows-x64.zip

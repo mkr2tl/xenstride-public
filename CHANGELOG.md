@@ -1,6 +1,20 @@
 # Changelog
 
-Current release: [runtime-v0.4.0](https://github.com/mkr2tl/xenstride-public/releases/tag/runtime-v0.4.0). See the [V21 release notes](docs/releases/runtime-v0.4.0.md) for public-rebuild validation and separately attributed historical observations.
+Current release: [runtime-v0.5.0](https://github.com/mkr2tl/xenstride-public/releases/tag/runtime-v0.5.0).
+
+## Runtime v0.5.0
+
+- Public V25 rebuild with separate corresponding source and dependency sources.
+- New since v0.4.0 in the source: descriptor view cache and memory-pressure bounds
+  for idle pools; compute prewarming moved to its own module. GPU stall watch and
+  prewarming carried from v0.4.0. See [release notes](docs/releases/runtime-v0.5.0.md)
+  for the evidence levels, upstream attribution and errata.
+- Public interactive gameplay is not validated.
+
+## Runtime v0.4.0
+
+Historical V21 rebuild. See [V21 release notes](docs/releases/runtime-v0.4.0.md)
+for its distinct validation and attribution.
 
 ## Runtime v0.3.0 Experimental
 

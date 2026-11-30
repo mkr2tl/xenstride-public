@@ -1,6 +1,28 @@
 # Building and changing the runtime
 
-## v0.4.0 ? V21
+## v0.5.0 — V25
+
+Download `Xenstride-runtime-0.5.0-source.zip` and
+`Xenstride-runtime-0.5.0-dependency-source.zip` from
+[the release](https://github.com/mkr2tl/xenstride-public/releases/tag/runtime-v0.5.0).
+Do not use the historical `runtime/` workspace or GitHub's automatic tag archive.
+Use the pinned Rust 1.98.1 MSVC toolchain and the Windows SDK/C++ build tools.
+
+Extract the source into a folder, for example `source`. Unlike v0.4.0, the
+v0.5.0 dependency archive has no top-level folder: extract it **into** a new
+folder named `dependency-source` beside `source`, so that `../dependency-source`
+exists from inside `source`. Then, from `source`:
+
+```powershell
+cargo --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="../dependency-source"' build --offline --locked --release -p victory
+```
+
+Private tables are runtime inputs supplied through `VICTORY_BCPACK_TABLES`, not
+build inputs. Future builds should remap absolute build paths
+(`--remap-path-prefix`) and compare hashes from independent build directories
+before claiming reproducibility.
+
+## v0.4.0 — V21
 
 Download the corresponding source and locked dependency-source archives from [runtime-v0.4.0](https://github.com/mkr2tl/xenstride-public/releases/tag/runtime-v0.4.0). Extract the source into its own directory and the dependency archive alongside it, so `../dependency-source` exists. Use the pinned Rust 1.98.1 MSVC toolchain and Windows SDK/C++ build tools.
 

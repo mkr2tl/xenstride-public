@@ -1,0 +1,98 @@
+name: Runtime release validation
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published runtime release tag
+        required: true
+        type: string
+  pull_request:
+    paths:
+      - '.github/workflows/runtime-release.yml'
+permissions:
+  contents: read
+jobs:
+  validate-runtime-release:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'runtime-v')
+    strategy:
+      fail-fast: false
+      matrix:
+        tag: ${{ fromJSON(github.event_name == 'pull_request' && '["runtime-v0.4.0","runtime-v0.5.0"]' || '[""]') }}
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ matrix.tag || github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Select release and verify published archives
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = $env:RELEASE_TAG
+          if ($tag -notmatch '^runtime-v(\d+\.\d+\.\d+)$') { throw 'Expected a runtime-vMAJOR.MINOR.PATCH tag' }
+          $version = $Matches[1]
+          $names = @('source','dependency-source','windows-x64') | ForEach-Object { "Xenstride-runtime-$version-$_.zip" }
+          gh release download $tag --repo mkr2tl/xenstride-public --dir assets --pattern 'SHA256SUMS.txt' --pattern "Xenstride-runtime-$version-*.zip"
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed' }
+          $seen = @{}
+          foreach ($line in Get-Content assets/SHA256SUMS.txt) {
+            if ([string]::IsNullOrWhiteSpace($line)) { continue }
+            if ($line -notmatch '^([a-fA-F0-9]{64})\s+\*?([^/\\]+)$') { throw 'Malformed checksum line' }
+            $digest = $Matches[1].ToLowerInvariant(); $name = $Matches[2]
+            if ($name -notin $names -or $seen.ContainsKey($name)) { throw 'Unexpected or duplicate checksum entry' }
+            if ((Get-FileHash (Join-Path assets $name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $digest) { throw "Asset hash mismatch: $name" }
+            $seen[$name] = $true
+          }
+          if ($seen.Count -ne $names.Count) { throw 'Missing expected checksum' }
+          Expand-Archive "assets/Xenstride-runtime-$version-source.zip" source
+          # v0.4.0 wraps the crates in a top-level dependency-source/ folder; v0.5.0 does not.
+          # Normalise both layouts to ./dependency-source, which the build step reads as ../dependency-source.
+          Expand-Archive "assets/Xenstride-runtime-$version-dependency-source.zip" deps-extract
+          if (Test-Path deps-extract/dependency-source -PathType Container) {
+            Move-Item deps-extract/dependency-source dependency-source
+            Remove-Item deps-extract -Recurse -Force
+          } else {
+            Rename-Item deps-extract dependency-source
+          }
+          if (-not (Get-ChildItem dependency-source -Recurse -File -Filter .cargo-checksum.json | Select-Object -First 1)) { throw 'Vendored crates not found in dependency-source' }
+          Expand-Archive "assets/Xenstride-runtime-$version-windows-x64.zip" windows
+          if (Get-ChildItem source,windows -Recurse -File -Filter bcpack-tables.bin) { throw 'Private table in release' }
+          $provenanceFiles = @(Get-ChildItem source,windows -Recurse -File -Filter BUILD-PROVENANCE.json)
+          if ($provenanceFiles.Count -eq 0) { throw 'Missing build provenance' }
+          $actual = (Get-FileHash windows/victory-v20.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          foreach ($file in $provenanceFiles) {
+            $p = Get-Content -Raw $file.FullName | ConvertFrom-Json
+            $expected = if ($p.binarySha256) { $p.binarySha256 } else { $p.binary_sha256 }
+            if ($expected -ne $actual) { throw 'Executable hash does not match build provenance' }
+          }
+          ./windows/victory-v20.exe --help
+          if ($LASTEXITCODE -ne 0) { throw 'Public executable help failed' }
+      - name: Install and report the pinned toolchain
+        shell: pwsh
+        working-directory: source
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $toml = Get-Content -Raw rust-toolchain.toml
+          if ($toml -notmatch '(?m)^\s*channel\s*=\s*"(\d+\.\d+\.\d+)"') { throw 'Missing pinned Rust version' }
+          $version = $Matches[1]
+          rustup toolchain install $version --profile minimal --target x86_64-pc-windows-msvc
+          if ($LASTEXITCODE -ne 0) { throw 'Toolchain install failed' }
+          $details = rustc "+$version" -vV
+          if ($LASTEXITCODE -ne 0) { throw 'rustc failed' }
+          $details | Write-Output
+          if ($details -notcontains "release: $version") { throw 'Rust version does not match source pin' }
+          "RUST_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Build locked source with vendored dependencies
+        shell: pwsh
+        working-directory: source
+        run: |
+          cargo "+$env:RUST_VERSION" --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="../dependency-source"' build --offline --locked --release -p victory
+          if ($LASTEXITCODE -ne 0) { throw 'Offline build failed' }
+      - name: Run data-free tests serially
+        shell: pwsh
+        working-directory: source
+        run: |
+          cargo "+$env:RUST_VERSION" --config 'source.crates-io.replace-with="vendored-sources"' --config 'source.vendored-sources.directory="../dependency-source"' test --offline --locked --workspace -- --test-threads=1
+          if ($LASTEXITCODE -ne 0) { throw 'Workspace tests failed' }
