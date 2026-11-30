@@ -1,0 +1,26 @@
+{
+  "release": "runtime-v0.5.0",
+  "released": "2026-11-29",
+  "base_commit": "d7ba5e775d696275901367adcc2cdb38e6e17e05",
+  "upstream": {
+    "repository": "fxceless/victory-fork",
+    "commit": "9a9091d180f044726463d3db819808086daeebae",
+    "basis": "source archive README byte-identical to upstream README at this commit; file-level diff"
+  },
+  "binary_sha256": "6e77795b45038665baaac31f0820032b89773702c77183450b87194bb048f996",
+  "binary_sha256_matches_provenance": true,
+  "rustc_embedded_commit": "48a229ceaefd4985c50990b14116b6d856af0985",
+  "rustc_embedded_version": "1.98.1",
+  "rust_toolchain_pin": "1.98.1",
+  "provenance_file_rustc_claim": "1.100.0 (erratum, see PROVENANCE.md)",
+  "workspace_tests": {
+    "passed": 704,
+    "failed": 0,
+    "ignored": 54,
+    "status": "reported by BUILD-PROVENANCE.json; not rerun by public CI"
+  },
+  "gameplay_validated": false,
+  "dependency_source_archive_layout": "crates at archive root (no top-level dependency-source/ folder)",
+  "source_archive_has_source_sha256sums": false,
+  "asset_verification": "2026-11-30: all three archives downloaded and hashed against SHA256SUMS.txt; executable hash checked against BUILD-PROVENANCE.json"
+}

@@ -2,8 +2,8 @@
 
 There is no blanket MIT licence for this repository.
 
-- The v0.3.0 VIctory-based runtime and its corresponding source archive
-  are GPL-3.0-or-later. The archive carries its own GPLv3 text and attribution.
+- Runtime releases v0.3.0 and later (VIctory lineage; v0.4.0 and later via
+  fxceless/victory-fork) and their corresponding source are GPL-3.0-or-later. The archive carries its own GPLv3 text and attribution.
 - The independently distributed capture tools are MIT, with their own notice.
 
 - `runtime/`: GPL-2.0-only, an XCL derivative; see runtime/LICENSE, runtime/THIRD_PARTY.md
